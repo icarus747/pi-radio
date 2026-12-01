@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b16">
+<title>Network Radio // Control</title>
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#080a14;--panel:#111526;--panel2:#151b30;--line:#303b5c;
+  --cyan:#35f4ff;--pink:#ff3cac;--purple:#9b6bff;--text:#edf7ff;
+  --muted:#8f9db9;--green:#5dffb1;--red:#ff5876;
+  --glow-c:0 0 8px #35f4ff88,0 0 24px #35f4ff22;
+  --glow-p:0 0 8px #ff3cac88,0 0 24px #ff3cac22;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;padding:28px 18px 50px;color:var(--text);
+  font:15px/1.5 "Segoe UI",system-ui,sans-serif;
+  background:
+    radial-gradient(ellipse at 12% 0%,#17234a88 0,transparent 38%),
+    radial-gradient(ellipse at 95% 18%,#40153d55 0,transparent 34%),
+    linear-gradient(145deg,#080a14,#0c1020 55%,#090b16);
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;
+  background-image:linear-gradient(#35f4ff22 1px,transparent 1px),linear-gradient(90deg,#35f4ff22 1px,transparent 1px);
+  background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 82%)}
+main{position:relative;max-width:1040px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 24px;padding:8px 2px 18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--cyan);color:var(--cyan);
+  font-size:24px;border-radius:12px;box-shadow:var(--glow-c);background:#0c1825}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:.12em;text-transform:uppercase;margin:0;font-weight:800}
+h1 span{color:var(--cyan);text-shadow:var(--glow-c)}
+.tagline{margin:3px 0 0;color:var(--muted);font-size:11px;letter-spacing:.19em;text-transform:uppercase}
+.status-pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.card{background:linear-gradient(145deg,#141a2cF2,#0e1323F2);border:1px solid var(--line);border-radius:15px;
+  padding:21px;margin:16px 0;box-shadow:0 12px 35px #0006;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;top:0;width:4px;height:100%;background:linear-gradient(var(--cyan),var(--purple),var(--pink));opacity:.8}
+.card h2{margin:0 0 15px;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);font-weight:750}
+.card p{color:var(--muted);margin:8px 0 14px}
+small{color:var(--muted)}
+label{color:#b8c8e4;font-size:13px}
+input,select{background:#090e1d;color:var(--text);border:1px solid #3b496c;border-radius:8px;padding:11px 12px;margin:5px 5px 5px 0;outline:none;min-height:42px}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:var(--glow-c)}
+input[type=password]{min-width:min(300px,100%)}
+input[type=text]{min-width:190px}
+button{cursor:pointer;border:1px solid var(--cyan);border-radius:8px;padding:10px 15px;margin:5px 5px 5px 0;
+  color:#06131a;background:linear-gradient(110deg,var(--cyan),#78ffe0);font-weight:800;letter-spacing:.04em;
+  text-transform:uppercase;font-size:11px;box-shadow:var(--glow-c);transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.13);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button.secondary{background:#171e34;color:#dceaff;border-color:#66759b;box-shadow:none}
+button.danger{background:linear-gradient(110deg,#ff5876,#ff8a9d);border-color:#ff5876;color:#250711;box-shadow:var(--glow-p)}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+#msg{padding:9px 12px;border-left:2px solid var(--purple);background:#171a30;border-radius:0 7px 7px 0}
+.form-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.url-input{width:min(100%,650px)}
+.client{padding:17px 0;border-top:1px solid #293452}
+.client:first-child{border-top:0}
+.client-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.client-name{font-weight:800;letter-spacing:.08em;font-size:16px}
+.state{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--green);border:1px solid #34785f;border-radius:99px;padding:4px 9px}
+.current-station{color:var(--muted);font-size:12px;margin-left:8px}
+.client-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.client-controls select{min-width:220px}
+.volume-control{display:flex;align-items:center;gap:10px;flex:1 1 270px;max-width:410px;padding:7px 10px;border:1px solid #303b5c;border-radius:9px;background:#0b1020}
+.volume-control input[type=range]{appearance:none;flex:1;min-width:100px;height:5px;padding:0;margin:0;background:linear-gradient(90deg,var(--cyan),var(--pink));border:0;border-radius:99px;box-shadow:none}
+.volume-control input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--cyan);border:2px solid #07101b;box-shadow:var(--glow-c);cursor:pointer}
+.volume-control input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--cyan);border:2px solid #07101b;box-shadow:var(--glow-c);cursor:pointer}
+.volume-label{font-size:10px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.volume-value{font:800 18px/1.1 ui-monospace,monospace;color:var(--cyan);min-width:35px;text-align:right;text-shadow:var(--glow-c)}
+.empty{color:var(--muted);padding:16px 0}
+.footer{margin-top:24px;text-align:center;color:#65728e;font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+@media(max-width:620px){body{padding:17px 12px 35px}.card{padding:17px}.status-pill{display:none}.client-controls select{width:100%}.volume-control{max-width:none;width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><div class="logo">♫</div><div><h1>Network <span>Radio</span></h1><p class="tagline">Distributed audio // system control</p></div></div>
+  <div class="status-pill">Local network control</div>
+</header>
+
+<section class="card">
+  <h2>01 // Controller access</h2>
+  <div class="form-row">
+    <label for="token">Admin token</label>
+    <input id="token" type="password" placeholder="Enter ADMIN_TOKEN" autocomplete="off">
+    <button onclick="refresh()">Connect / Refresh</button>
+  </div>
+  <p id="msg">Enter the ADMIN_TOKEN from the server's .env file.</p>
+</section>
+
+<section class="card">
+  <h2>02 // Station library</h2>
+  <p>Register direct HTTP(S) audio streams. Select a station below to assign it to an endpoint.</p>
+  <div class="form-row">
+    <input id="sid" type="text" value="wbpt" placeholder="Station ID">
+    <input id="sname" type="text" value="WBPT Classic Rock 106.9" placeholder="Station name">
+  </div>
+  <div class="form-row">
+    <input id="url" class="url-input" type="text" placeholder="Verified direct HTTP(S) stream URL">
+    <button onclick="saveStation()">Save station</button>
+  </div>
+  <hr>
+  <div class="form-row">
+    <label for="stationDeleteSelect">Remove station</label>
+    <select id="stationDeleteSelect" style="min-width:240px"></select>
+    <button class="danger" onclick="deleteSelectedStation()">Delete selected</button>
+  </div>
+  <p><small>Deleting a station removes it from the library; it does not stop a client already streaming it.</small></p>
+</section>
+
+<section class="card">
+  <h2>03 // Audio endpoints</h2>
+  <div id="clients"><div class="empty">No clients loaded. Connect to discover endpoints.</div></div>
+</section>
+<div class="footer">Network Radio // Secure local control plane</div>
+</main>
+
+<script>
+let stationCache=[];
+let pollTimer=null;
+let refreshInProgress=false;
+const headers=()=>({'Authorization':'Bearer '+document.querySelector('#token').value,'Content-Type':'application/json'});
+async function api(path,method='GET',body){
+  const r=await fetch('/api'+path,{method,headers:headers(),body:body?JSON.stringify(body):undefined});
+  let j={};try{j=await r.json()}catch{}
+  if(!r.ok)throw Error(j.detail||r.statusText);
+  return j;
+}
+async function loadStations(){
+  stationCache=await api('/stations');
+  const select=document.querySelector('#stationDeleteSelect');
+  const old=select.value;select.replaceChildren();
+  if(!stationCache.length){const opt=document.createElement('option');opt.value='';opt.textContent='No stations available';select.append(opt);}
+  for(const st of stationCache){const opt=document.createElement('option');opt.value=st.id;opt.textContent=st.name+' ('+st.id+')';select.append(opt);}
+  if(stationCache.some(st=>st.id===old))select.value=old;
+  return stationCache;
+}
+async function refresh(options={}){
+  const silent=options.silent===true;
+  if(refreshInProgress)return;
+  refreshInProgress=true;
+  try{
+    const [c]=await Promise.all([api('/clients'),loadStations()]);
+    const root=document.querySelector('#clients');
+    const entries=Object.entries(c);
+    const previous={};
+    root.querySelectorAll('.client').forEach(card=>{
+      const id=card.dataset.clientId;
+      previous[id]={
+        station:card.querySelector('.client-controls select')?.value,
+        volume:card.querySelector('input[type=range]')?.value
+      };
+    });
+    const sliderInUse=document.activeElement?.matches?.('input[type=range]');
+    if(!sliderInUse){
+      root.replaceChildren();
+      if(!entries.length)root.innerHTML='<div class="empty">No endpoints are reporting yet.</div>';
+      for(const [id,v] of entries){
+        const d=document.createElement('div');d.className='client';d.dataset.clientId=id;
+        const head=document.createElement('div');head.className='client-head';
+        const name=document.createElement('div');name.className='client-name';name.textContent=id;
+        const headRight=document.createElement('div');headRight.className='form-row';
+        const state=document.createElement('span');state.className='state';state.textContent=v.state||'status received';
+        const remove=document.createElement('button');remove.className='danger';remove.textContent='Delete client';
+        remove.onclick=()=>deleteClient(id);
+        headRight.append(state,remove);head.append(name,headRight);d.append(head);
+        const current=document.createElement('div');current.className='current-station';
+        current.textContent='Current station: '+(v.station_name||v.station_id||'None reported');d.append(current);
+        const controls=document.createElement('div');controls.className='client-controls';
+        const stationSelect=document.createElement('select');
+        if(!stationCache.length){
+          const opt=document.createElement('option');opt.textContent='No stations configured';stationSelect.append(opt);stationSelect.disabled=true;
+        }
+        for(const st of stationCache){const opt=document.createElement('option');opt.value=st.id;opt.textContent=st.name;stationSelect.append(opt);}
+        const preferredStation=previous[id]?.station||v.station_id;
+        if(preferredStation&&stationCache.some(st=>st.id===preferredStation))stationSelect.value=preferredStation;
+        controls.append(stationSelect);
+        const play=document.createElement('button');play.textContent='Play selected';play.disabled=!stationCache.length;
+        play.onclick=()=>api('/clients/'+encodeURIComponent(id)+'/play','POST',{station_id:stationSelect.value,volume:Math.round(Number(range.value))}).then(()=>refresh()).catch(e=>alert(e.message));
+        controls.append(play);
+        const stop=document.createElement('button');stop.className='secondary';stop.textContent='Stop';
+        stop.onclick=()=>api('/clients/'+encodeURIComponent(id)+'/stop','POST',{}).then(()=>refresh()).catch(e=>alert(e.message));
+        controls.append(stop);
+        const volumeWrap=document.createElement('div');volumeWrap.className='volume-control';
+        const volumeLabel=document.createElement('span');volumeLabel.className='volume-label';volumeLabel.textContent='Volume';
+        const range=document.createElement('input');range.type='range';range.min=0;range.max=100;range.step=1;
+        const savedVolume=previous[id]?.volume;
+        range.value=savedVolume!==undefined?savedVolume:(Number.isInteger(Number(v.volume))?Number(v.volume):50);
+        const value=document.createElement('output');value.className='volume-value';value.textContent=String(range.value);
+        range.addEventListener('input',()=>{value.textContent=String(Math.round(Number(range.value)));});
+        range.addEventListener('change',()=>api('/clients/'+encodeURIComponent(id)+'/volume','POST',{volume:Math.round(Number(range.value))}).catch(e=>alert(e.message)));
+        volumeWrap.append(volumeLabel,range,value);controls.append(volumeWrap);
+        d.append(controls);root.append(d);
+      }
+    }else{
+      for(const [id,v] of entries){
+        const card=[...root.querySelectorAll('.client')].find(el=>el.dataset.clientId===id);
+        if(!card)continue;
+        const state=card.querySelector('.state');
+        if(state)state.textContent=v.state||'status received';
+        const current=card.querySelector('.current-station');
+        if(current)current.textContent='Current station: '+(v.station_name||v.station_id||'None reported');
+      }
+    }
+    document.querySelector('#msg').textContent='Connected · Live updates enabled · '+entries.length+' endpoint(s) reporting.';
+    if(!pollTimer)pollTimer=setInterval(()=>refresh({silent:true}),5000);
+  }catch(e){
+    if(!silent)document.querySelector('#msg').textContent=e.message;
+    if(e.message.includes('Invalid bearer token')||e.message.includes('ADMIN_TOKEN')){
+      if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
+    }
+  }finally{refreshInProgress=false;}
+}
+async function saveStation(){
+  try{
+    await api('/stations','POST',{id:document.querySelector('#sid').value.trim(),name:document.querySelector('#sname').value.trim(),stream_url:document.querySelector('#url').value.trim()});
+    await loadStations();await refresh();alert('Station saved. Select it under an audio endpoint and click Play selected.');
+  }catch(e){alert(e.message);}
+}
+async function deleteClient(id){
+  if(!confirm('Remove client "'+id+'" from the controller? If it is still online and publishes status, it may appear again. Its Raspberry Pi service will not be stopped.'))return;
+  try{
+    await api('/clients/'+encodeURIComponent(id),'DELETE');
+    await refresh();
+    document.querySelector('#msg').textContent='Client '+id+' removed from the controller.';
+  }catch(e){alert(e.message);}
+}
+async function deleteSelectedStation(){
+  const id=document.querySelector('#stationDeleteSelect').value;
+  if(!id){alert('There are no stations to delete.');return;}
+  const station=stationCache.find(s=>s.id===id);
+  if(!confirm('Delete "'+(station?.name||id)+'" from the station library? This will not stop a client already playing it.'))return;
+  try{await api('/stations/'+encodeURIComponent(id),'DELETE');await refresh();alert('Station deleted.');}
+  catch(e){alert(e.message);}
+}
+</script>
+</body>
+</html>

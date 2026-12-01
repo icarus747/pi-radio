@@ -1,0 +1,17 @@
+[Unit]
+Description=Network Radio Audio Client
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=radio
+WorkingDirectory=/opt/network-radio
+EnvironmentFile=/etc/network-radio/client.env
+ExecStart=/opt/network-radio/venv/bin/python /opt/network-radio/radio_client.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
